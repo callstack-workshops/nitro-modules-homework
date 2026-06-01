@@ -3,10 +3,33 @@ package com.margelo.nitro.notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.annotation.Keep
+import androidx.core.content.ContextCompat
+import com.margelo.nitro.core.Promise
 
 @Keep
 class HybridNotification : HybridNotificationSpec() {
+
+  override fun requestPermissions(): Promise<Boolean> {
+    return Promise.async {
+      val ctx = appContext
+      if (ctx == null) {
+        return@async false
+      }
+
+      // For Android 13+ (API 33+), POST_NOTIFICATIONS permission is required
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val permission = android.Manifest.permission.POST_NOTIFICATIONS
+        val granted = ContextCompat.checkSelfPermission(ctx, permission) == PackageManager.PERMISSION_GRANTED
+        return@async granted
+      } else {
+        // For older Android versions, notification permission is granted by default
+        return@async true
+      }
+    }
+  }
 
   override fun showNotification(title: String, body: String) {
     val ctx = appContext ?: return
