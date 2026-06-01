@@ -14,6 +14,7 @@ namespace margelo::nitro::notification {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("requestPermissions", &HybridNotificationSpec::requestPermissions);
       prototype.registerHybridMethod("showNotification", &HybridNotificationSpec::showNotification);
     });
   }

@@ -10,6 +10,7 @@ package com.margelo.nitro.notification
 import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -28,6 +29,10 @@ abstract class HybridNotificationSpec: HybridObject() {
   
 
   // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun requestPermissions(): Promise<Boolean>
+  
   @DoNotStrip
   @Keep
   abstract fun showNotification(title: String, body: String): Unit

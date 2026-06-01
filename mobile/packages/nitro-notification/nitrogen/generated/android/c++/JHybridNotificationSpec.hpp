@@ -54,6 +54,7 @@ namespace margelo::nitro::notification {
 
   public:
     // Methods
+    std::shared_ptr<Promise<bool>> requestPermissions() override;
     void showNotification(const std::string& title, const std::string& body) override;
 
   private:
