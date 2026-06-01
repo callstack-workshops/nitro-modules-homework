@@ -14,6 +14,7 @@ namespace NitroNotification { class HybridNotificationSpec_cxx; }
 
 
 
+#include <NitroModules/Promise.hpp>
 #include <string>
 
 #include "NitroNotification-Swift-Cxx-Umbrella.hpp"
@@ -66,6 +67,14 @@ namespace margelo::nitro::notification {
 
   public:
     // Methods
+    inline std::shared_ptr<Promise<bool>> requestPermissions() override {
+      auto __result = _swiftPart.requestPermissions();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline void showNotification(const std::string& title, const std::string& body) override {
       auto __result = _swiftPart.showNotification(title, body);
       if (__result.hasError()) [[unlikely]] {

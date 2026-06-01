@@ -13,6 +13,7 @@ public protocol HybridNotificationSpec_protocol: HybridObject {
   
 
   // Methods
+  func requestPermissions() throws -> Promise<Bool>
   func showNotification(title: String, body: String) throws -> Void
 }
 

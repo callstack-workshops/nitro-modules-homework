@@ -15,6 +15,7 @@
 
 
 
+#include <NitroModules/Promise.hpp>
 #include <string>
 
 namespace margelo::nitro::notification {
@@ -48,6 +49,7 @@ namespace margelo::nitro::notification {
 
     public:
       // Methods
+      virtual std::shared_ptr<Promise<bool>> requestPermissions() = 0;
       virtual void showNotification(const std::string& title, const std::string& body) = 0;
 
     protected:
