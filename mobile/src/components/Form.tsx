@@ -4,14 +4,15 @@ import {
   View,
   Text,
   TextInput,
-  Pressable,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import * as Yup from 'yup';
 
+import CustomButton from '../../specs/CustomButtonNativeComponent';
 import { colors } from '../colors';
 import { useNewLottery } from '../hooks/useNewLottery';
+import { useNotifications } from '../hooks/useNotifications';
 
 const lotterySchema = Yup.object({
   name: Yup.string().min(4).required(),
@@ -25,6 +26,7 @@ type Props = {
 
 export const LotteryForm = ({ onSubmit, onNavigateBack }: Props) => {
   const { mutate, error, isPending } = useNewLottery();
+  const { showNotification } = useNotifications();
 
   const handleClose = () => {
     formik.resetForm();
@@ -41,6 +43,10 @@ export const LotteryForm = ({ onSubmit, onNavigateBack }: Props) => {
     },
     onSubmit: (values) => {
       mutate({ name: values.name, prize: values.prize });
+      showNotification(
+        'Lottery Created',
+        'Your new lottery has been added successfully!'
+      );
       onSubmit();
       handleClose();
     },
@@ -48,10 +54,6 @@ export const LotteryForm = ({ onSubmit, onNavigateBack }: Props) => {
 
   const nameError = formik.errors.name && formik.touched.name;
   const prizeError = formik.errors.prize && formik.touched.prize;
-
-  const backgroundColor = !formik.isValid
-    ? colors.grey
-    : colors.buttonSecondary;
 
   return (
     <View style={styles.container}>
@@ -74,18 +76,18 @@ export const LotteryForm = ({ onSubmit, onNavigateBack }: Props) => {
         onBlur={formik.handleBlur('prize')}
       />
       {prizeError && <Text style={styles.error}>{formik.errors.prize}</Text>}
-      <Pressable
-        accessibilityRole="button"
-        style={[styles.button, { backgroundColor }]}
-        onPress={() => formik.handleSubmit()}
-        disabled={!formik.isValid}
-      >
-        {isPending ? (
+      {isPending ? (
+        <View style={styles.button}>
           <ActivityIndicator />
-        ) : (
-          <Text style={styles.buttonText}>ADD</Text>
-        )}
-      </Pressable>
+        </View>
+      ) : (
+        <CustomButton
+          text="ADD"
+          disabled={!formik.isValid}
+          onCustomButtonPress={() => formik.handleSubmit()}
+          style={styles.button}
+        />
+      )}
       {error ? <Text style={styles.error}>error</Text> : null}
     </View>
   );
@@ -115,9 +117,9 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 32,
     width: 64,
-    borderRadius: 4,
-    paddingVertical: 12,
+    height: 44,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonText: {
     color: colors.secondary,

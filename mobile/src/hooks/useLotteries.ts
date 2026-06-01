@@ -9,8 +9,8 @@ export const useLotteries = () =>
     queryFn: async () => {
       const response = await fetch(`${REACT_APP_API_URL}/lotteries`);
 
-      const body = (await response.json()) as Array<Lottery>;
+      const body = (await response.json()) as { data: Array<Lottery> };
 
-      return body;
+      return body.data;
     },
   });

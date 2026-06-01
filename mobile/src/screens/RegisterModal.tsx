@@ -6,13 +6,14 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  Pressable,
   ActivityIndicator,
 } from 'react-native';
 import * as Yup from 'yup';
 
+import CustomButton from '../../specs/CustomButtonNativeComponent';
 import { colors } from '../colors';
 import { useLotteryRegister } from '../hooks/useLotteryRegister';
+import { useNotifications } from '../hooks/useNotifications';
 import { useRegisteredStore } from '../store/useRegisteredStore.ts';
 import type { RegisterScreenRouteProp } from '../types';
 
@@ -25,6 +26,7 @@ export const RegisterModal = () => {
   const route = useRoute<RegisterScreenRouteProp>();
   const navigation = useNavigation();
   const { addRegisteredItems } = useRegisteredStore();
+  const { showNotification } = useNotifications();
 
   const selectedLotteries = route.params?.selectedLotteries;
 
@@ -42,13 +44,13 @@ export const RegisterModal = () => {
     onSubmit: ({ name }) => {
       mutate({ name, lotteries: selectedLotteries });
       addRegisteredItems(selectedLotteries);
+      showNotification(
+        'Registration Successful',
+        `${name}, you've been registered to ${selectedLotteries.length} lottery(ies)!`
+      );
       handleClose();
     },
   });
-
-  const backgroundColor = !formik.isValid
-    ? colors.grey
-    : colors.buttonSecondary;
 
   return (
     <View style={styles.container}>
@@ -64,18 +66,18 @@ export const RegisterModal = () => {
       {formik.touched.name && formik.errors.name ? (
         <Text style={styles.error}>{formik.errors.name}</Text>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        style={[styles.button, { backgroundColor }]}
-        onPress={() => formik.handleSubmit()}
-        disabled={!formik.isValid}
-      >
-        {isPending ? (
+      {isPending ? (
+        <View style={styles.button}>
           <ActivityIndicator />
-        ) : (
-          <Text style={styles.buttonText}>Register</Text>
-        )}
-      </Pressable>
+        </View>
+      ) : (
+        <CustomButton
+          text="Register"
+          disabled={!formik.isValid}
+          onCustomButtonPress={() => formik.handleSubmit()}
+          style={styles.button}
+        />
+      )}
       {error ? <Text style={styles.error}>error</Text> : null}
     </View>
   );
@@ -103,9 +105,9 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 32,
     width: 120,
-    borderRadius: 4,
-    paddingVertical: 12,
+    height: 44,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonText: {
     color: colors.secondary,
